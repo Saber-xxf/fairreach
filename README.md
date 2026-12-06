@@ -83,7 +83,7 @@
 ### 安装与启动
 
 ```bash
-cd "/Users/feng/code/AI/流量分配/code"
+cd "/Users/feng/code/AI/流量分配"
 conda env create -f environment.yml
 npm install
 npm run db:start
@@ -179,7 +179,7 @@ docker compose up --build -d
 ## 项目结构
 
 ```text
-code/
+fairreach/
 ├── app.py                    # Flask 页面、接口与业务流程
 ├── recommendation.py         # 推荐评分、双池混排与决策留痕
 ├── db.py                     # 数据库连接、迁移与演示数据
