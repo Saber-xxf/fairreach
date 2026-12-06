@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}提交作品 · 共荐{% endblock %}
+{% block content %}
+<section class="page-heading shell"><span class="section-index">SUBMIT / 作品投稿</span><h1>把作品放进公平的候选池。</h1><p>提交后先进入人工审核。通过不代表固定曝光，但会获得与目标受众匹配的探索机会。</p></section>
+<section class="submit-layout shell">
+  <form method="post" class="form-panel stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid-two"><label>来源平台<select name="platform" required>{% for key, platform in platforms.items() %}<option value="{{ key }}">{{ platform.label }}</option>{% endfor %}</select></label><label>内容分类<select name="category_id" required>{% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select></label></div>
+    <label>原作品链接<input type="url" name="original_url" required pattern="https://.*" placeholder="https://www.bilibili.com/..."><small>仅支持白名单平台 HTTPS 链接，不会自动抓取网页。</small></label>
+    <label>作品标题<input name="title" minlength="4" maxlength="80" required placeholder="清楚说明内容，不使用无法核验的效果承诺"></label>
+    <label>作品简介<textarea name="description" minlength="10" maxlength="1200" required placeholder="介绍作品适合谁、能解决什么问题…"></textarea></label>
+    <label>标签<input name="tags" maxlength="120" placeholder="AI工具, 入门教程, 效率（用英文逗号分隔）"></label>
+    <label class="check-label"><input type="checkbox" name="rights_confirm" value="yes" required><span>我确认拥有作品内容及所提交素材的使用权，并同意平台按规则进行审核与展示。</span></label>
+    <button class="button button-primary" type="submit">提交审核</button>
+  </form>
+  <aside class="submit-aside"><span class="panel-kicker">WHAT HAPPENS NEXT</span><ol class="process-list"><li><strong>安全校验</strong><span>域名、协议、重复链接与字段检查</span></li><li><strong>内容审核</strong><span>未通过作品不会进入公开推荐</span></li><li><strong>新人探索</strong><span>审核后 7 天内进入合格探索池</span></li><li><strong>数据回看</strong><span>查看本站展示、去重展示与跳转</span></li></ol><p class="aside-note">当前本地版本使用生成式封面，不上传原视频，也不保存第三方账号密码。</p></aside>
+</section>
+{% endblock %}

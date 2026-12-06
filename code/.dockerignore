@@ -1,0 +1,8 @@
+.git
+.env
+.postgres
+instance
+__pycache__
+*.pyc
+.verification
+.DS_Store

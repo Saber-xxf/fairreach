@@ -1,0 +1,10 @@
+name: fairreach
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - flask=3.1
+  - postgresql=16
+  - pip
+  - pip:
+      - -r requirements.txt

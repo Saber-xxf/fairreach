@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+instance/
+.conda/
+.postgres/
+.verification/
+.env
+.certs/
+.DS_Store
+playwright-report/
+test-results/

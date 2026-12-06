@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="共荐 FairReach——可解释、可审计、可申诉的独立内容发现入口。">
+  <title>{% block title %}共荐 FairReach{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body data-authenticated="{{ 'true' if current_user else 'false' }}">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow ambient-glow-a" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-b" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="共荐首页">
+      <svg class="brand-mark" viewBox="0 0 42 42" aria-hidden="true"><path d="M21 3 36.7 12v18L21 39 5.3 30V12Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="21" cy="21" r="4" fill="currentColor"/><circle cx="12" cy="16" r="2.5" fill="currentColor"/><circle cx="30" cy="26" r="2.5" fill="currentColor"/><path d="m14 17 4 3m6 3 4 2M13 15l16-3m-15 17 15-12" stroke="currentColor" stroke-width="1.3"/></svg>
+      <span><strong>共荐</strong><small>FAIRREACH</small></span>
+    </a>
+    <button class="menu-toggle icon-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="展开导航">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav id="primary-nav" class="primary-nav" aria-label="主导航" data-nav>
+      <a href="/" {% if request.path == '/' %}aria-current="page"{% endif %}>发现</a>
+      <a href="/fairness" {% if request.path == '/fairness' %}aria-current="page"{% endif %}>公平实验室</a>
+      {% if current_user %}
+        {% if current_user.role in ['admin', 'moderator', 'operator'] %}<a href="/admin" {% if request.path == '/admin' %}aria-current="page"{% endif %}>运营台</a>{% endif %}
+        {% if current_user.role in ['creator', 'admin'] %}<a href="/dashboard" {% if request.path == '/dashboard' %}aria-current="page"{% endif %}>创作者数据台</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="header-actions">
+      {% if current_user %}
+        <a class="account-chip" href="/settings"><span class="status-dot"></span>{{ current_user.email.split('@')[0] }}</a>
+        <form action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">退出</button></form>
+      {% else %}
+        <a class="text-link" href="/login">登录</a>
+        <a class="button button-small button-outline" href="/register">成为创作者</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="toast-stack" aria-live="polite" aria-atomic="true">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="toast toast-{{ category }}" data-toast><span>{{ message }}</span><button type="button" class="icon-button" data-toast-close aria-label="关闭提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    {% endfor %}
+  </div>
+
+  <main id="main-content">{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div><a class="brand footer-brand" href="/"><strong>共荐</strong><small>FAIRREACH</small></a><p>每一次曝光，都有理由。<br>独立发现入口，不承诺第三方平台播放或转化。</p></div>
+    <div class="footer-links"><a href="/fairness">推荐规则</a><a href="/fairness#metrics">统计口径</a><a href="/submit">作品投稿</a><a href="/health">系统状态</a></div>
+    <p class="footer-note">LOCAL MVP · 数据用于产品演示<br>不采集作品视频，不使用区块链，不提供点击换曝光。</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/ambient-slow.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/particles.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

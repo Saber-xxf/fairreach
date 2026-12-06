@@ -1,0 +1,18 @@
+{
+  "name": "fairreach-flask",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FairReach Flask development preview",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "test": "bash scripts/test.sh",
+    "start": "conda run -n fairreach bash scripts/prod.sh",
+    "db:start": "bash scripts/db-start.sh",
+    "db:stop": "bash scripts/db-stop.sh",
+    "cert:dev": "bash scripts/generate_dev_cert.sh"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2"
+  }
+}

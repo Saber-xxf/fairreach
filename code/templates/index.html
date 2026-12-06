@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero shell">
+  <div class="hero-copy">
+    <div class="live-label"><span class="status-dot"></span>公平发现引擎 · {{ rule.version_key }}</div>
+    <h1>让好作品，<br><span>被看见。</span></h1>
+    <p class="hero-lead">不把公平误解为平均。我们让每一次新人探索、每一次推荐排序、每一次有效跳转，都有清晰的理由。</p>
+    <div class="hero-actions"><a class="button button-primary" href="#discover">进入发现广场<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 14 0m-6-6 6 6-6 6"/></svg></a><a class="text-link arrow-link" href="/fairness">查看公平机制<span aria-hidden="true">↗</span></a></div>
+    <div class="hero-proof"><span>20% 新人探索</span><span>100% 决策留痕</span><span>0 视频搬运</span></div>
+  </div>
+
+  <div class="network-panel" aria-label="公平流量粒子星图">
+    <div class="panel-topline"><div><span class="panel-kicker">FAIRNESS FIELD</span><h2>流量正在发生</h2></div><span class="live-badge"><span class="status-dot"></span>LIVE</span></div>
+    <div class="network-canvas-wrap">
+      <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+      <canvas id="fairness-canvas" aria-hidden="true"></canvas>
+      <div class="network-center" aria-hidden="true"><strong data-viz-works>{{ stats.works }}</strong><span>作品节点</span></div>
+      <div class="axis-label axis-label-a">探索</div><div class="axis-label axis-label-b">相关</div>
+      <div id="node-tooltip" class="node-tooltip" hidden>
+        <span class="tooltip-pool" data-tooltip-pool></span>
+        <strong data-tooltip-title></strong>
+        <div class="tooltip-metrics"><span><b data-tooltip-impressions></b> 展示</span><span><b data-tooltip-clicks></b> 跳转</span></div>
+        <a data-tooltip-link href="/">查看作品<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="network-legend"><span><i class="legend-dot explore"></i>新人探索</span><span><i class="legend-dot main"></i>相关推荐</span><span class="interaction-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 11 9-6 1-3 6Z"/></svg>悬浮探索 · 点击脉冲</span></div>
+    <div class="network-controls"><button class="text-button" type="button" data-particle-toggle aria-pressed="false">暂停粒子</button><button class="text-button" type="button" data-particle-scatter>重新散射</button></div>
+    <div class="network-data"><span><strong data-viz-impressions>{{ stats.impressions }}</strong>有效展示</span><span><strong data-viz-clicks>{{ stats.clicks }}</strong>有效跳转</span><span><strong data-viz-creators>{{ stats.creators }}</strong>创作者</span></div>
+    <div id="visualization-alternative" class="sr-only" aria-label="粒子图数据替代列表"></div>
+  </div>
+</section>
+
+<section class="metric-ribbon shell" aria-label="平台实时数据">
+  <div class="metric-item" data-hover-card tabindex="0" data-tooltip="已通过审核、当前可参与推荐的作品数量" aria-label="合格作品 {{ stats.works }} 件。已通过审核、当前可参与推荐的作品数量。"><span>合格作品</span><strong>{{ '%02d'|format(stats.works) }}</strong><small>件</small></div>
+  <div class="metric-item" data-hover-card tabindex="0" data-tooltip="每次推荐为合格新人作品保留的探索位置目标" aria-label="探索位占比 {{ (config.exploration_ratio * 100)|int }}%。每次推荐为合格新人作品保留的探索位置目标。"><span>探索位占比</span><strong>{{ (config.exploration_ratio * 100)|int }}</strong><small>%</small></div>
+  <div class="metric-item" data-hover-card tabindex="0" data-tooltip="作品在发现页完成有效展示并记录决策的累计次数" aria-label="有效展示 {{ stats.impressions }} 次。作品在发现页完成有效展示并记录决策的累计次数。"><span>有效展示</span><strong>{{ stats.impressions }}</strong><small>次</small></div>
+  <div class="metric-item" data-hover-card tabindex="0" data-tooltip="每次推荐均保存规则版本、候选池与排序理由" aria-label="规则决策留痕 100%。每次推荐均保存规则版本、候选池与排序理由。"><span>规则决策留痕</span><strong>100</strong><small>%</small></div>
+</section>
+
+<section id="discover" class="discover-section shell">
+  <div class="section-heading"><div><span class="section-index">DISCOVER / 发现广场</span><h2>找到下一件值得看的事</h2></div><p>只展示经审核的站内索引。点击后前往原平台，本站不制造播放。</p></div>
+  <div class="feed-toolbar">
+    <div class="mode-tabs" role="group" aria-label="推荐模式">
+      <button type="button" class="active" data-mode="recommended" aria-pressed="true">为你推荐</button>
+      <button type="button" data-mode="explore" aria-pressed="false">新人探索</button>
+      <button type="button" data-mode="latest" aria-pressed="false">最新通过</button>
+    </div>
+    <form id="feed-search" class="search-box" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input type="search" name="q" maxlength="80" placeholder="搜索作品、标签…" aria-label="搜索作品或标签"><button type="submit">搜索</button></form>
+  </div>
+  <div class="category-row" role="group" aria-label="作品分类"><button class="active" type="button" data-category="" aria-pressed="true">全部</button>{% for category in categories %}<button type="button" data-category="{{ category.slug }}" aria-pressed="false">{{ category.name }}</button>{% endfor %}</div>
+  <div class="feed-status"><span id="feed-result-status" role="status">正在连接公平发现引擎…</span><span class="demo-notice">DEMO DATA · 演示内容</span></div>
+  <div id="feed-grid" class="feed-grid" aria-busy="true">
+    {% for _ in range(6) %}<div class="skeleton-card" aria-hidden="true"><div class="skeleton-cover"></div><div class="skeleton-line wide"></div><div class="skeleton-line"></div></div>{% endfor %}
+  </div>
+  <div class="feed-more"><button id="load-more" class="button button-outline" type="button" hidden>继续发现</button></div>
+</section>
+
+<section class="fairness-strip shell hover-card" data-hover-card>
+  <div class="fairness-strip-copy"><span class="section-index">VISIBLE BY DESIGN</span><h2>公平不是一句口号，<br>而是一组可以回看的记录。</h2><a class="arrow-link" href="/fairness">阅读规则与数据口径 <span aria-hidden="true">→</span></a></div>
+  <div class="allocation-visual">
+    <div class="allocation-label"><span>相关性 / 质量推荐</span><strong class="home-hover-value" tabindex="0" data-tooltip="主推荐池占 80%，优先保证内容相关性与可信质量" aria-label="相关性质量推荐占 80%。优先保证内容相关性与可信质量。">80%</strong></div>
+    <div class="allocation-track"><span class="allocation-main hover-bar" tabindex="0" data-tooltip="80% 主推荐池：相关性与质量推荐" aria-label="80% 主推荐池：相关性与质量推荐"></span><span class="allocation-explore hover-bar" tabindex="0" data-tooltip="20% 探索池：为合格新人作品保留机会" aria-label="20% 探索池：为合格新人作品保留机会"></span></div>
+    <div class="allocation-label explore-label"><span>合格新人探索</span><strong class="home-hover-value warm" tabindex="0" data-tooltip="探索池候选不足时由主推荐回填，不降低审核底线" aria-label="合格新人探索占 20%。候选不足时由主推荐回填。">20%</strong></div>
+    <p>候选不足时自动回填，不为凑数降低审核底线。</p>
+  </div>
+  <div class="decision-sample" tabindex="0" data-tooltip="示例回执：每次推荐都会保存候选池、规则版本、排序理由与审核记录" aria-label="推荐决策回执示例。每次推荐都会保存候选池、规则版本、排序理由与审核记录。"><span class="panel-kicker">DECISION RECEIPT</span><code>pool: explore<br>rule: {{ rule.version_key }}<br>reason: NEW_IN_CATEGORY<br>audit: recorded</code></div>
+</section>
+
+<dialog id="report-dialog" class="modal">
+  <form method="post" action="/reports">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="post_id" data-report-post-id>
+    <div class="modal-heading"><div><span class="panel-kicker">CONTENT REPORT</span><h2>举报这件作品</h2></div><button class="icon-button" type="button" data-dialog-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <label>举报理由<textarea name="reason" minlength="5" maxlength="2000" required placeholder="请说明侵权、误导或其他问题…"></textarea></label>
+    <p class="form-hint">举报不会自动导致下架，平台会保留复核记录。</p>
+    <div class="modal-actions"><button class="button button-outline" type="button" data-dialog-close>取消</button><button class="button button-primary" type="submit">提交举报</button></div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/feed.js') }}" defer></script>{% endblock %}

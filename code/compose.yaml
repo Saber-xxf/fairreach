@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fairreach
+      POSTGRES_USER: fairreach
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fairreach -d fairreach"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:?set FLASK_SECRET_KEY}
+      DATABASE_URL: postgresql://fairreach:${POSTGRES_PASSWORD}@postgres:5432/fairreach
+    command: ["flask", "db-upgrade"]
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:?set FLASK_SECRET_KEY}
+      DATABASE_URL: postgresql://fairreach:${POSTGRES_PASSWORD}@postgres:5432/fairreach
+      RATELIMIT_STORAGE_URI: redis://redis:6379/1
+      TRUST_PROXY: "1"
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-}
+      WEB_WORKERS: ${WEB_WORKERS:-2}
+      WEB_THREADS: ${WEB_THREADS:-4}
+      DB_POOL_MAX_SIZE: ${DB_POOL_MAX_SIZE:-10}
+    expose:
+      - "7100"
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      WEB_UPSTREAM: web:7100
+      CERT_DIR: /etc/nginx/certs
+      SERVER_NAME: ${SERVER_NAME:-localhost}
+      HTTPS_PORT_SUFFIX: ${HTTPS_PORT_SUFFIX-:8443}
+      HSTS_HEADER: ${HSTS_HEADER:-}
+    volumes:
+      - ./deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./.certs:/etc/nginx/certs:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-8443}:8443"
+
+volumes:
+  postgres_data:
+  redis_data:

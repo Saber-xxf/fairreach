@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}账户设置 · 共荐{% endblock %}
+{% block content %}
+<section class="dashboard-heading shell">
+  <div><span class="section-index">ACCOUNT CONTROL</span><h1>你的身份，由你掌握。</h1><p>管理公开资料与账户生命周期。密码重置请从登录页发起。</p></div>
+  <a class="button button-outline" href="{{ '/admin' if current_user.role in ['admin', 'moderator', 'operator'] else '/dashboard' }}">返回工作台</a>
+</section>
+<section class="settings-grid shell">
+  <div class="form-panel settings-profile">
+    <span class="panel-kicker">PUBLIC PROFILE</span><h2>公开资料</h2>
+    <p class="muted">登录邮箱：{{ current_user.email }}</p>
+    <form method="post" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>公开昵称<input name="display_name" minlength="2" maxlength="30" required value="{{ profile.display_name }}" autocomplete="nickname"></label>
+      <label>个人简介<textarea name="bio" maxlength="500" rows="6" placeholder="介绍你的创作方向…">{{ profile.bio }}</textarea><small>最多 500 个字符，将展示在作品与推荐流中。</small></label>
+      <button class="button button-primary" type="submit">保存资料</button>
+    </form>
+  </div>
+  <div class="data-panel deletion-panel">
+    <span class="panel-kicker">ACCOUNT LIFECYCLE</span><h2>注销账户</h2>
+    <p class="muted">申请需经管理员审核。批准后账户无法登录，公开资料会匿名化，作品退出推荐；历史统计与审核证据会保留。</p>
+    {% if deletion %}
+      <div class="deletion-status"><span class="status-badge status-pending">等待审核</span><p>申请于 {{ deletion.created_at|datetime_cn }} 提交。</p>{% if deletion.reason %}<blockquote>{{ deletion.reason }}</blockquote>{% endif %}</div>
+      <form method="post" action="/settings/deletion-request/cancel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-outline" type="submit">取消注销申请</button></form>
+    {% else %}
+      <form method="post" action="/settings/deletion-request" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>注销原因（选填）<textarea name="reason" maxlength="1000" rows="4" placeholder="帮助运营人员了解你的决定…"></textarea></label>
+        <label class="confirm-check"><input type="checkbox" required>我了解批准后无法恢复账户</label>
+        <button class="button button-danger" type="submit">提交注销申请</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
